@@ -1,0 +1,88 @@
+[h1]Combat Drone Deployment System v0.12[/h1]
+
+Automatically launches your combat drones when your base or carrier detects an enemy, and recalls them when the threat is gone. Your drones' own AI does the hunting and fighting. This script just decides when to send them out and when to call them home.
+
+Based on [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3255835980]Combat Drone Deployment Script v0.4[/url] by Come and See. All credit for the original concept goes to them.
+
+[h2]What it does[/h2]
+[list]
+[*]Watches an [b]AI Defensive[/b] or [b]AI Offensive[/b] block on your base/carrier
+[*]Enemy found → Action Relay sends the [b]attack[/b] signal (channel 35 by default)
+[*]No enemy for 10 seconds → Action Relay sends the [b]return[/b] signal (channel 36 by default)
+[*]Optional timer blocks fire on attack and on return (open hangar doors, sound alarms, turn on lights)
+[*]Full status on the Programmable Block's own screen: drone state, AI block status, range, and the health of every block it uses
+[*]Screen changes colour with state: white on black while searching, green on red while drones are out
+[/list]
+
+[h2]Example[/h2]
+Your base sits on a planet with 4 drones docked in its hangar. A pirate ship comes within range of the base's AI Defensive block.
+[list]
+[*]The AI block finds the enemy, and the PB screen turns red: [b]Drones: ATTACK (ch 35)[/b]
+[*]The Action Relay sends channel 35. Each drone receives it, undocks, and its own AI Offensive block takes over and hunts the pirate.
+[*]Your attack timer opens the hangar doors.
+[*]The pirate is destroyed. The AI block goes back to searching, and the screen counts down "recall in 10 s".
+[*]The Action Relay sends channel 36. The drones fly home and dock, and your return timer closes the doors.
+[/list]
+
+[h2]Required on the base / carrier[/h2]
+[list]
+[*][b]Programmable Block[/b] running this script
+[*][b]Action Relay[/b] (sends the 35/36 signals)
+[*][b]Antenna[/b], broadcasting, with enough range to reach your drones
+[*][b]AI Defensive[/b] or [b]AI Offensive[/b] block, with [b]AI Behavior ticked[/b]
+[/list]
+[b]Recommended: use the AI Defensive block on a base.[/b] With an AI Offensive block active, base weapons may not fire on their own. Only have ONE of the two AI blocks active at a time. The script warns you if both are on.
+
+All blocks must be part of the same ship as the PB (rotor/piston subgrids are fine). Blocks on docked drones are ignored on purpose.
+
+[h2]Required on each drone[/h2]
+The script only sends signals. Each drone must be set up to act on them:
+[list]
+[*]An [b]Action Relay set to channel 35[/b] whose actions launch the drone (e.g. unlock connector, turn on AI Offensive + AI Flight behavior)
+[*]An [b]Action Relay set to channel 36[/b] whose actions bring it home (e.g. turn off combat AI, start your docking method: AI Recorder, SAM, APck, etc.)
+[*]An antenna, plus the usual AI drone setup (AI Offensive, AI Flight, weapons, thrusters, gyros, power)
+[/list]
+
+[h2]Setup[/h2]
+[list]
+[*]Paste the script into the PB and compile. On first run it fills the PB's Custom Data with defaults.
+[*]Edit Custom Data to choose your AI block. Changes apply within ~2 seconds, no recompile needed.
+[/list]
+[code]
+[DroneDeploy]
+; Which AI block decides when drones launch: Auto | Offensive | Defensive | exact block name
+AIBlock=Auto
+; How an enemy is detected: Target (found-enemy target) | Status (status text, original method)
+Detection=Target
+; Exact Action Relay name (blank = first one on this ship)
+ActionRelay=
+[/code]
+[list]
+[*][b]AIBlock[/b]: Auto uses whichever AI block is active. You can also force one, or give an exact block name (quotes are fine).
+[*][b]Detection[/b]: Target reads the AI block's found-enemy target. Status reads the status text the way the original script did. If drones don't launch, try the other one.
+[/list]
+
+Channels, recall delay, screen colours/font and timer names are at the top of the script.
+
+[h2]Safety[/h2]
+The script only launches drones on a real detection. If the AI block is switched off, damaged, unpowered, or has AI Behavior unticked, it [b]holds[/b] (sends nothing) and tells you why on screen, including a "!! AI BEHAVIOR IS OFF !!" banner. Missing or misnamed blocks are reported by name.
+
+[h2]Range[/h2]
+Drones launch at whatever range the AI block engages: about 2500 m in vanilla, more with AI range mods. To set your own limit (e.g. 4000 m on a modded server), set [b]attackRange[/b] in the script and add an [b]Event Controller[/b]:
+[list]
+[*]Event: Distance to Locked Target, block: your AI block, threshold: your range, "Below"
+[*]Slot 1: this PB → Run, argument [b]inrange[/b]
+[*]Slot 2: this PB → Run, argument [b]outrange[/b]
+[/list]
+Turrets on the base can also act as a range source, but only out to their weapon range.
+
+[h2]Changelog[/h2]
+[list]
+[*]v0.12: AIBlock accepts a block name; ActionRelay setting; missing-block errors show blocks found on connected grids
+[*]v0.11: Custom Data config (AI block choice, detection method)
+[*]v0.10: AI Defensive support; warns if both AI blocks are active
+[*]v0.9: Screen colours and font
+[*]v0.8: AI Behavior status and warning banner; version on screen
+[*]v0.7: Block health report, safety holds, recall delay, optional attack range
+[*]v0.4: Original by Come and See
+[/list]
