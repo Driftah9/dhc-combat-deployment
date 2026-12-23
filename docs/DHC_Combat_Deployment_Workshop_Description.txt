@@ -1,0 +1,103 @@
+[h1]DHC Combat Deployment - launch and recall combat drones from a carrier or base[/h1]
+
+[b]Your base spots an enemy, your drones launch. The threat is gone, your drones come home.[/b] This script runs on your base or carrier and watches its AI Defensive or AI Offensive block. Your drones' own AI does the hunting and fighting; this script decides when to send them out and when to call them home, over Action Relay channels 35 and 36.
+
+Part of the DHC (Drone Host Controller) family. Works on its own with any drone set up to act on the relay channels, or together with [b]DHC Home[/b] for launch, recall and docking.
+
+Based on [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3255835980]Combat Drone Deployment Script v0.4[/url] by Come and See. All credit for the original concept goes to them.
+
+[hr][/hr]
+[h2]What it does[/h2]
+[list]
+[*]Watches an [b]AI Defensive[/b] or [b]AI Offensive[/b] block on your base/carrier
+[*]Enemy found -> Action Relay sends the [b]attack[/b] signal (channel 35)
+[*]No enemy for 10 seconds -> Action Relay sends the [b]return[/b] signal (channel 36)
+[*]A signal is sent only when the state changes, never repeated
+[*]Optional timer blocks fire on attack and on return (hangar doors, alarms, lights)
+[*]Full status on the PB screen: drone state, AI block status, range, and the health of every block it uses
+[*]Screen colour shows the state: white on black while searching, green on red while drones are out
+[/list]
+
+[h2]How the AI block detects an enemy[/h2]
+[list]
+[*]It searches a [b]2,500 m[/b] sphere around itself (vanilla) and rescans about every 3 seconds.
+[*]Only [b]enemies[/b] count by default; neutral and friendly grids are ignored unless you tick them in the AI block.
+[*]It locks the nearest enemy and keeps it while it stays inside 2,500 m. The lock drops as soon as the enemy leaves that range or is destroyed.
+[*]This script follows that lock: locked = attack, no lock for 10 s = return.
+[/list]
+
+[h2]Example[/h2]
+Your base sits on a planet with 4 drones docked in its hangar. A pirate ship comes within 2,500 m of the base's AI Defensive block.
+[list]
+[*]The AI block locks the pirate, and the PB screen turns red: [b]Drones: ATTACK (ch 35)[/b]
+[*]The Action Relay sends channel 35. Each drone undocks, and its own AI Offensive block takes over and hunts the pirate.
+[*]Your attack timer opens the hangar doors.
+[*]The pirate is destroyed. The screen counts down "recall in 10 s".
+[*]The Action Relay sends channel 36. The drones fly home and dock, even if one was still mid-fight, and your return timer closes the doors.
+[/list]
+
+[h2]Required on the base / carrier[/h2]
+[list]
+[*][b]Programmable Block[/b] running this script
+[*][b]AI Defensive[/b] or [b]AI Offensive[/b] block, with [b]AI Behavior ticked[/b]
+[*][b]Action Relay[/b] (sends the 35/36 signals)
+[*][b]Antenna[/b], broadcasting, with enough range to reach your drones
+[/list]
+The script stops and tells you which block is missing.
+[b]Recommended: use the AI Defensive block on a base.[/b] With an AI Offensive block active, base weapons may not fire on their own. Have only ONE of the two AI blocks active; the script warns you if both are on.
+
+Only blocks on [b]this ship[/b] are used: rotor and piston subgrids count, grids docked by connector (your drones) are ignored, even if their blocks have the same names.
+
+[h2]Required on each drone[/h2]
+The script only sends signals. Each drone must act on them:
+[list]
+[*][b]With DHC Home:[/b] wire the base Action Relay channel 35 to the base PB [b]ATTACK[/b] and 36 to [b]RECALL[/b] (or a drone's own relays to its PB [b]LAUNCH[/b] / [b]HOME[/b]). DHC Home handles undocking, AI on/off, the flight home and docking.
+[*][b]Without DHC Home:[/b] an Action Relay on channel 35 whose actions launch the drone (unlock connector, AI Offensive + AI Flight on), and one on channel 36 whose actions bring it home (combat AI off, start your docking method).
+[*]An antenna, plus the usual AI drone setup (AI Offensive, AI Flight, weapons, thrusters, gyros, power)
+[/list]
+
+[h2]Setup[/h2]
+Paste the script into the PB and compile. On first run it fills the PB's Custom Data with defaults. Edit any time; changes apply within ~2 seconds, no recompile.
+[code]DHC AIBlock=Auto
+DHC Detection=Target
+DHC ActionRelay=
+DHC Antenna=
+DHC AttackChannel=35
+DHC ReturnChannel=36
+DHC RecallDelay=10
+DHC AttackRange=0
+DHC AttackTimer=
+DHC ReturnTimer=
+DHC LCD=
+DHC EventController=[/code]
+[list]
+[*][b]AIBlock[/b]: Auto uses whichever AI block is active. Or force Offensive / Defensive, or give an exact block name.
+[*][b]Detection[/b]: Target follows the AI block's enemy lock (recommended). Status reads the status text the way the original script did; any status other than "Searching" counts as an enemy, so use it only if Target doesn't work for you.
+[*][b]ActionRelay / Antenna[/b]: blank = the first one on this ship.
+[*][b]RecallDelay[/b]: seconds with no enemy before the return signal. Raise it if you want drones to keep chasing longer.
+[/list]
+Settings from v0.11/v0.12 ([DroneDeploy] section) are converted automatically.
+
+[h2]Safety and holds[/h2]
+The script only launches on a real detection. If the AI block is switched off, damaged, unpowered, or has AI Behavior unticked, it [b]holds[/b]: it sends nothing and shows why on screen ("!! NO ACTIVE AI BLOCK !!"). [b]A hold also sends no recall[/b]: drones already out stay out until the AI block works again, so give them a leash (DHC Home: [b]DHC Leash=[/b]).
+On the very first run (fresh PB, no saved state) the script sends the return signal once. Docked drones simply stay docked.
+
+[h2]Range and antennas[/h2]
+[list]
+[*]Drones launch at the AI block's range: 2,500 m in vanilla, more with AI range mods.
+[*]The base decides when the fight is over: an enemy that flees past 2,500 m of the base ends the sortie 10 s later.
+[*]Drones beyond the base antenna's range can't hear the return signal. Keep the base antenna range larger than any leash.
+[/list]
+To set your own launch limit (e.g. 4,000 m on a modded server), set [b]DHC AttackRange[/b] and add an [b]Event Controller[/b]: Distance to Locked Target, block = your AI block, threshold = your range, "Below". Slot 1: this PB Run [b]inrange[/b]. Slot 2: this PB Run [b]outrange[/b]. Turrets on the base also work as a range source, out to their weapon range.
+
+[h2]Changelog[/h2]
+[list]
+[*]v0.13: Renamed DHC Combat Deployment. Blocks set by name are taken from this ship only (never a docked drone). Antenna required. All settings in Custom Data, DHC style.
+[*]v0.12: AIBlock accepts a block name; ActionRelay setting; missing-block errors show blocks found on connected grids
+[*]v0.11: Custom Data config (AI block choice, detection method)
+[*]v0.10: AI Defensive support; warns if both AI blocks are active
+[*]v0.9: Screen colours and font
+[*]v0.8: AI Behavior status and warning banner; version on screen
+[*]v0.7: Block health report, safety holds, recall delay, optional attack range
+[*]v0.4: Original by Come and See
+[/list]

@@ -17,6 +17,29 @@ Based on [Combat Drone Deployment Script v0.4](https://steamcommunity.com/shared
 - A signal is only sent when the state changes, never repeated every update.
 - AI block off, damaged, unpowered or AI Behavior unticked → **holds** (sends nothing) and says why on screen.
 
+## How the AI block detects an enemy
+
+Read from the game code (SE 1.210). AI Offensive and AI Defensive use the same search component:
+
+- **Radius:** a 2,500 m sphere around the AI block (vanilla). That is the launch range.
+- **Who counts:** other grids and, if enabled, characters. Its own grid is excluded. By default only **Enemy** relations count; Neutral and Friend are off unless you tick them in the block.
+- **Scan:** the block rescans on its own interval (about every 3 s) and locks the nearest valid enemy (AI Defensive is always "closest"; AI Offensive uses its Target Priority).
+- **Clear:** the lock drops **immediately** when the locked enemy moves beyond 2,500 m, its targeted block is destroyed, or the character dies. It does not wait for the next scan.
+- This script reads that lock (`Detection=Target`). Enemy locked → attack signal; no lock for `RecallDelay` seconds → return signal.
+
+## The full loop with DHC Home
+
+1. An enemy enters 2,500 m of the **base's** AI block → channel **35**.
+2. Each drone launches (DHC Home `LAUNCH`), switches on AI Flight + AI Offensive, and fights with its **own** AI block.
+3. The enemy is destroyed or leaves 2,500 m of the **base** → after `RecallDelay` → channel **36**.
+4. Drones get `HOME` **even mid-fight**, switch combat AI off and fly home to dock. The base repeats the order until each drone confirms.
+5. **Leash** (`DHC Leash=` in DHC Home's drone defaults): a drone farther than this from home goes home on its own.
+
+Things that follow from this:
+- **The base decides when the fight is over.** An enemy that flees past 2,500 m of the base ends the sortie `RecallDelay` seconds later, even if a drone is still chasing it. Raise `RecallDelay` for longer pursuit.
+- **Antenna range is the real limit.** Beyond the base antenna's range a drone can't hear the return signal, and DHC Home's leash goes quiet too (it needs the base beacon heard in the last 5 s). Keep the leash shorter than the base antenna range.
+- Line of sight: the search also raycasts its candidates, so an enemy hidden behind an asteroid may not count (seen in the code, not yet confirmed in game).
+
 ## Required on the base / carrier
 
 | Block | Why |
