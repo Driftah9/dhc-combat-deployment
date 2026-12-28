@@ -1,5 +1,7 @@
 # DHC Combat Deployment
 
+> ⚠️ **Development phase.** This project is still in active development and changes often. It is not a complete product. Expect rough edges, untested features, and behaviour that shifts between versions. Test on a copy of your save before relying on it.
+
 **Launches your combat drones when your base or carrier detects an enemy, and calls them home when the threat is gone.** Part of the DHC (Drone Host Controller) family of Space Engineers Programmable Block scripts.
 
 Your drones' own AI does the hunting. This script runs on the base/carrier and decides *when* to send them out and *when* to recall them, over Action Relay channels.
