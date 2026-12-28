@@ -2,3 +2,7 @@ tmp/
 *.bak
 bin/
 obj/
+
+# Internal dev files (kept locally, not published)
+archive/
+docs/Workshop_Description_*_draft.txt

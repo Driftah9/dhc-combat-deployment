@@ -83,5 +83,4 @@ Set `DHC AttackRange` and add an Event Controller: *Distance to Locked Target*, 
 | Path | What |
 |---|---|
 | `scripts/` | Current source |
-| `docs/` | Workshop description drafts (Steam BBCode) |
-| `archive/` | Last tested build (v0.12, "Combat Drone Deployment System") |
+| `docs/` | Workshop description (Steam BBCode) |
